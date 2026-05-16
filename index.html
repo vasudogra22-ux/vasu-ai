@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Vasu AI</title>
+
+<style>
+body { font-family: Arial; }
+
+/* Floating Button */
+#chatBtn {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: #22c55e;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: white;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+/* Chat Box */
+#chatBox {
+  position: fixed;
+  bottom: 90px;
+  right: 20px;
+  width: 340px;
+  height: 480px;
+  background: white;
+  border-radius: 15px;
+  display: none;
+  flex-direction: column;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  overflow: hidden;
+}
+
+/* Header */
+.header {
+  padding: 12px;
+  border-bottom: 1px solid #ddd;
+  display: flex;
+  justify-content: space-between;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.header img {
+  width: 35px;
+  border-radius: 50%;
+}
+
+/* Chat */
+#chat {
+  flex: 1;
+  padding: 10px;
+  overflow-y: auto;
+}
+
+/* Message */
+.msg {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.msg.bot {
+  align-items: flex-start;
+}
+
+.msg.user {
+  justify-content: flex-end;
+}
+
+.bubble {
+  padding: 10px;
+  border-radius: 12px;
+  max-width: 70%;
+}
+
+.bot .bubble {
+  background: #f1f5f9;
+}
+
+.user .bubble {
+  background: #3b82f6;
+  color: white;
+}
+
+/* Typing */
+.typing {
+  font-size: 12px;
+  color: gray;
+  margin-left: 40px;
+}
+
+/* Input */
+.inputBox {
+  display: flex;
+  border-top: 1px solid #ddd;
+}
+
+input {
+  flex: 1;
+  border: none;
+  padding: 10px;
+}
+
+button {
+  background: #22c55e;
+  border: none;
+  color: white;
+  padding: 10px;
+  cursor: pointer;
+}
+</style>
+
+</head>
+
+<body>
+
+<!-- Button -->
+<div id="chatBtn" onclick="toggleChat()">💬</div>
+
+<!-- Chat -->
+<div id="chatBox">
+
+  <div class="header">
+    <div class="header-left">
+      <img src="https://cdn-icons-png.flaticon.com/512/4712/4712027.png">
+      <div>
+        <strong>Vasu AI</strong><br>
+        <small>Hi, I'm here to help</small>
+      </div>
+    </div>
+    <span onclick="toggleChat()">✖</span>
+  </div>
+
+  <div id="chat"></div>
+  <div id="typing" class="typing"></div>
+
+  <div class="inputBox">
+    <input id="msg" placeholder="Type a message...">
+    <button onclick="send()">Send</button>
+  </div>
+
+</div>
+
+<script>
+
+/* Toggle */
+function toggleChat(){
+  let box = document.getElementById("chatBox");
+  box.style.display = box.style.display === "flex" ? "none" : "flex";
+}
+
+/* Auto Open + Welcome */
+window.onload = function() {
+  setTimeout(() => {
+    toggleChat();
+    addBot("Hi, I'm Vasu AI 👋 How can I help you?");
+  }, 1000);
+};
+
+/* Add Bot Message */
+function addBot(text){
+  let chat = document.getElementById("chat");
+  chat.innerHTML += `
+  <div class="msg bot">
+    <img src="https://cdn-icons-png.flaticon.com/512/4712/4712027.png" width="30">
+    <div class="bubble">${text}</div>
+  </div>`;
+}
+
+/* Add User Message */
+function addUser(text){
+  let chat = document.getElementById("chat");
+  chat.innerHTML += `
+  <div class="msg user">
+    <div class="bubble">${text}</div>
+  </div>`;
+}
+
+/* Send */
+async function send(){
+  let text = document.getElementById("msg").value;
+  if(!text) return;
+
+  addUser(text);
+  document.getElementById("msg").value = "";
+
+  document.getElementById("typing").innerText = "Typing...";
+
+  let res = await fetch("/chat", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({msg: text})
+  });
+
+  let data = await res.json();
+
+  document.getElementById("typing").innerText = "";
+
+  addBot(data.reply);
+
+  let chat = document.getElementById("chat");
+  chat.scrollTop = chat.scrollHeight;
+}
+
+</script>
+
+</body>
