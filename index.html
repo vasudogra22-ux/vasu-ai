@@ -198,7 +198,7 @@ async function send(){
 
   document.getElementById("typing").innerText = "Typing...";
 
-  let res = await fetch("/chat", {
+  let res = await fetch("https://vasu-ai-production.up.railway.app/chat", {
     method: "POST",
     headers: {"Content-Type": "application/json"},
     body: JSON.stringify({msg: text})
